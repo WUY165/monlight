@@ -128,7 +128,30 @@ fn maybe_bounce_cursor(raw_x: i32, raw_y: i32, bounds: &VirtualDesktopBounds) {
 #[cfg(not(windows))]
 fn maybe_bounce_cursor(_raw_x: i32, _raw_y: i32, _bounds: &VirtualDesktopBounds) {}
 
+/// Replaces hook-reported coordinates with the true physical cursor position.
+/// `MSLLHOOKSTRUCT.pt` can be DPI-virtualized (logical) while the pointer is over
+/// DPI-unaware windows, which made effects intermittently jump toward the top-left.
+#[cfg(windows)]
+fn with_physical_cursor(raw: RawMouseEvent) -> RawMouseEvent {
+    let mut pt = POINT::default();
+    if unsafe { windows::Win32::UI::WindowsAndMessaging::GetPhysicalCursorPos(&mut pt) }.is_err() {
+        return raw;
+    }
+    let (x, y) = (pt.x, pt.y);
+    match raw {
+        RawMouseEvent::Move { ts, .. } => RawMouseEvent::Move { x, y, ts },
+        RawMouseEvent::Button { kind, button, ts, .. } => RawMouseEvent::Button { kind, button, x, y, ts },
+        RawMouseEvent::Wheel { delta_y, ts, .. } => RawMouseEvent::Wheel { x, y, delta_y, ts },
+    }
+}
+
+#[cfg(not(windows))]
+fn with_physical_cursor(raw: RawMouseEvent) -> RawMouseEvent {
+    raw
+}
+
 fn emit_raw_event(app: &AppHandle, raw: RawMouseEvent) {
+    let raw = with_physical_cursor(raw);
     let (paused, bounds) = {
         let state = app.state::<AppState>();
         let Ok(guard) = state.inner.lock() else {

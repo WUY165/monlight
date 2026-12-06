@@ -48,7 +48,7 @@ jobs:
       - name: Package Portable Zip & SHA256
         shell: pwsh
         run: |
-          $tag = if ("${{ github.ref_name }}" -like "v*") { "${{ github.ref_name }}" } else { "v1.0.0" }
+          $tag = if ("${{ github.ref_name }}" -like "v*") { "${{ github.ref_name }}" } else { "v1.0.1" }
           $stage = "portable-dist"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item "src-tauri/target/release/monlight.exe" "$stage/Monlight_$tag.exe"

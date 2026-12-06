@@ -1,6 +1,6 @@
 [package]
 name = "monlight"
-version = "1.0.0"
+version = "1.0.1"
 license = "MIT"
 description = "Monlight — Lightweight aesthetic global mouse effects crafter for Windows"
 repository = "https://github.com/WUY165/monlight"

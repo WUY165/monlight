@@ -75,7 +75,7 @@ export function mountOverlayApp(
   const updateHud = () => {
     if (!hud) return;
     const status = paused ? "PAUSED" : "ACTIVE";
-    hud.textContent = `Monlight v1.0.0 · ${activeRecipe.name} [${status}] · Keys 1-9/0: Bundle · Space: Pause`;
+    hud.textContent = `Monlight v1.0.1 · ${activeRecipe.name} [${status}] · Keys 1-9/0: Bundle · Space: Pause`;
   };
 
   let activeBounds: VirtualDesktopBounds | null = null;
@@ -126,6 +126,11 @@ export function mountOverlayApp(
   let isFocusShield = () => true;
   const studioLayerRef = layers[0];
   const dispatchPointer = (ev: PointerInputEvent) => {
+    // Self-heal if WebView2 silently changed its CSS viewport / DPR (sleep, display change).
+    if (activeBounds && !options.sandboxMode
+      && resolveOverlayViewportSize(activeBounds, win.innerWidth, win.innerHeight, win.devicePixelRatio).width !== renderer.getLogicalSize().width) {
+      applyBounds(activeBounds);
+    }
     const logical = renderer.getLogicalSize();
     const mapped = !options.sandboxMode && activeBounds && ev.kind !== "leave"
       ? mapPointerToViewport(ev, activeBounds, logical.width, logical.height)

@@ -47,7 +47,7 @@
 👉 直接打开 **[https://wuy165.github.io/monlight/](https://wuy165.github.io/monlight/)** 即可在线体验，支持数字键 `1`–`9`/`0` 切换套餐，或点击右上角按钮呼出完整 **Monlight Studio** 工坊。
 
 ### 2. 运行 Windows 便携版（`~1.6 MB`）
-从 **[Releases](https://github.com/WUY165/monlight/releases/latest)** 下载并解压 `Monlight_v1.0.0_Portable_x64.zip`（确保 `Monlight_v1.0.0.exe` 与 `WebView2Loader.dll` 在同一文件夹内），双击 `Monlight_v1.0.0.exe` 即可弹出工坊使用。所有配置隔离保存在同级 `./data/` 目录，不污染系统盘。
+从 **[Releases](https://github.com/WUY165/monlight/releases/latest)** 下载并解压 `Monlight_v1.0.1_Portable_x64.zip`（确保 `Monlight_v1.0.1.exe` 与 `WebView2Loader.dll` 在同一文件夹内），双击 `Monlight_v1.0.1.exe` 即可弹出工坊使用。所有配置隔离保存在同级 `./data/` 目录，不污染系统盘。
 
 ### 3. 从源码编译
 ```bash

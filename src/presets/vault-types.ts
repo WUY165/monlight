@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.0.1";
 
 export type StudioMode = "static" | "dynamic" | "pet" | "special";
 export type StudioTheme = "guofeng" | "electric" | "cosmos" | "frost" | "hanami" | "sylvan";

@@ -4,6 +4,14 @@ All notable public releases of **Monlight** are documented in this file.
 
 ---
 
+## [v1.0.1] - 2026-12-06 (Pointer Alignment Hardening)
+
+### Fixed
+- **Intermittent top-left offset**: the global mouse hook now reads the true physical cursor position (`GetPhysicalCursorPos`) at dispatch time instead of trusting `MSLLHOOKSTRUCT.pt`, which Windows can report in DPI-virtualized (logical) coordinates while the pointer is over DPI-unaware windows.
+- **Self-healing overlay viewport**: the overlay re-syncs its canvas size whenever WebView2 silently changes its CSS viewport or device-pixel-ratio (sleep/resume, display changes), so effects can no longer drift after the app has been running for a while.
+- **Concentric effects**: static pointers and dynamic companions are now drawn exactly on the pointer tip, concentric with click bursts and trails (mascots keep their small follow offset).
+
+---
 ## [v1.0.0] - 2026-12-06 (Initial Open-Source Release)
 
 ### Highlights

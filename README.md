@@ -47,7 +47,7 @@
 👉 Open **[https://wuy165.github.io/monlight/](https://wuy165.github.io/monlight/)** — move/click anywhere on the canvas, press `1`–`9`/`0` to switch curated bundles, or click the top-right button to open **Monlight Studio**.
 
 ### 2. Run Windows Portable Package (`~1.6 MB`)
-Extract `Monlight_v1.0.0_Portable_x64.zip` from **[Releases](https://github.com/WUY165/monlight/releases/latest)** (keeping `Monlight_v1.0.0.exe` alongside `WebView2Loader.dll`) and double-click `Monlight_v1.0.0.exe`. Portable settings are stored cleanly in `./data/` without polluting `%APPDATA%`.
+Extract `Monlight_v1.0.1_Portable_x64.zip` from **[Releases](https://github.com/WUY165/monlight/releases/latest)** (keeping `Monlight_v1.0.1.exe` alongside `WebView2Loader.dll`) and double-click `Monlight_v1.0.1.exe`. Portable settings are stored cleanly in `./data/` without polluting `%APPDATA%`.
 
 ### 3. Build from Source
 ```bash
