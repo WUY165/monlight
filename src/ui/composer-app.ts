@@ -11,7 +11,7 @@ import { formatRefreshMinutes, renderLeftPanel, type LeftFootTab, type LeftPanel
 import { showSafetyConfirmModal } from "./studio-safety-modal";
 import { renderSeasonalLeftPanel, resolveSeasonalSubFromStudio } from "./studio-seasonal";
 import { syncNativeStaticCursor } from "./native-static-cursor";
-import { openGitHubUrl } from "./sandbox-dock";
+import { createBrandPromoLinks, openGitHubUrl } from "./sandbox-dock";
 import { renderSettingsDrawer } from "./studio-settings";
 import { applySettingsToStage, subscribeComposerVisibility } from "./studio-settings-display";
 import { mountStagePreview } from "./studio-stage";
@@ -55,9 +55,8 @@ export function mountComposerApp(
   const logoWrap = el("span", "ml-logo-wrap"); logoWrap.innerHTML = MOONLIGHT_BUTTERFLY_DARK_SVG;
   const brandTitle = el("strong", "ml-brand-name"); brandTitle.textContent = "Monlight";
   const brandVer = el("span", "ml-brand-ver"); brandVer.textContent = `STUDIO ${APP_VERSION}`;
-  const ghBtn = el("button", "ml-gh-pill"); ghBtn.textContent = "⭐ GitHub";
-  ghBtn.addEventListener("click", () => openGitHubUrl(bridge));
-  brand.append(logoWrap, brandTitle, brandVer, ghBtn);
+  const promo = createBrandPromoLinks(doc, bridge);
+  brand.append(logoWrap, brandTitle, brandVer, ...promo.elements);
 
   const navGroup = el("nav", "ml-studio-nav");
   const rightActions = el("div", "ml-inline");
@@ -119,7 +118,7 @@ export function mountComposerApp(
     const shieldOn = settings.officeFocusShield ?? true;
     focusBtn.textContent = shieldOn ? (isEn ? "🛡️ Focus" : "🛡️ 专注") : (isEn ? "🎉 Full" : "🎉 全开");
     focusBtn.title = isEn ? "Smart Office Focus Shield (auto-quiet inside app windows)" : "办公专注护盾：开启后在网页/软件内自动静音并柔化点击，桌面满血恢复";
-    ghBtn.title = isEn ? "Star Monlight on GitHub (github.com/WUY165/monlight)" : "访问开源主页并点亮 Star ⭐ (github.com/WUY165/monlight)";
+    promo.update(isEn);
     muteBtn.textContent = settings.muteSounds ? (isEn ? "🔇 Muted" : "🔇 静音") : (isEn ? "🔊 Sound" : "🔊 音效");
     muteBtn.title = isEn ? "Toggle global sound mute" : "全局一键静音 / 恢复音效";
     pauseBtn.textContent = paused ? (isEn ? "Resume" : "恢复") : (isEn ? "Pause" : "暂停");

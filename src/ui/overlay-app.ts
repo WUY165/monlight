@@ -42,6 +42,10 @@ export function mountOverlayApp(
   doc.body.style.margin = "0";
   doc.body.style.padding = "0";
   doc.body.style.overflow = "hidden";
+  if (options.sandboxMode) {
+    doc.documentElement.style.height = "100%";
+    doc.body.style.height = "100%";
+  }
   doc.body.style.background = options.sandboxMode
     ? "radial-gradient(circle at 20% 20%, #111827 0%, #05070e 100%)"
     : "transparent";
