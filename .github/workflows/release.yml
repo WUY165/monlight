@@ -1,0 +1,69 @@
+name: Release Portable Windows Package
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Portable Zip (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - working-directory: src-tauri
+        run: cargo test
+      - name: Build stripped release binary
+        working-directory: src-tauri
+        shell: pwsh
+        run: |
+          $sep = [char]0x1f
+          $env:CARGO_ENCODED_RUSTFLAGS = @(
+            "--remap-path-prefix=$env:CARGO_HOME=/cargo",
+            "--remap-path-prefix=$env:RUSTUP_HOME=/rustup",
+            "--remap-path-prefix=${{ github.workspace }}=/monlight"
+          ) -join $sep
+          cargo build --release --features custom-protocol
+
+      - name: Package Portable Zip & SHA256
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.ref_name }}" -like "v*") { "${{ github.ref_name }}" } else { "v1.0.0" }
+          $stage = "portable-dist"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "src-tauri/target/release/monlight.exe" "$stage/Monlight_$tag.exe"
+          $dll = Get-ChildItem -Path "src-tauri/target/release" -Recurse -Filter "WebView2Loader.dll" | Select-Object -First 1
+          if ($dll) { Copy-Item $dll.FullName "$stage/WebView2Loader.dll" }
+          $zipName = "Monlight_${tag}_Portable_x64.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath $zipName -Force
+          $hash = (Get-FileHash $zipName -Algorithm SHA256).Hash
+          "$hash  $zipName" | Set-Content -Encoding UTF8 "SHA256SUMS.txt"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Monlight_*_Portable_x64.zip
+            SHA256SUMS.txt
+          generate_release_notes: true

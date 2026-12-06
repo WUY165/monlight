@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-sandbox/
+release-portable/
+src-tauri/gen/
+src-tauri/target/
+
+# Local isolated runtime & test data (contains user config & optional API keys)
+data/
+
+# Editor / Agent / OS artifacts
+.agents/
+AGENTS.md
+.DS_Store
+Thumbs.db
+*.local
