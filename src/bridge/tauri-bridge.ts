@@ -1,7 +1,7 @@
 import { BUILTIN_RECIPES, getBuiltinRecipeById, getDefaultBuiltinRecipe } from "../presets/vault-bundles";
 import type { AppErrorPayload, AppStateEvent, PointerInputEvent, VirtualDesktopBounds } from "../types/events";
 import { isBuiltinRecipeId, type EffectRecipe } from "../types/recipe";
-import { DEFAULT_APP_SETTINGS, type AppSettings } from "../types/settings";
+import { DEFAULT_APP_SETTINGS, type AppLanguage, type AppSettings } from "../types/settings";
 import { isValidRecipeId, normalizeRecipe, validateRecipe, validateSettings } from "../utils/validator";
 
 export type Unsubscribe = () => void;
@@ -260,10 +260,15 @@ export class BrowserPlatformBridge implements PlatformBridge {
     for (const cb of this.recipeListeners) cb(cloned);
   }
   private loadSettings(): AppSettings {
+    const q = typeof window !== "undefined" ? new URLSearchParams(window.location?.search ?? "").get("lang")?.toLowerCase() : null;
+    const forced: AppLanguage | null = q === "en" ? "en" : (q === "zh" || q === "zh-cn") ? "zh-CN" : null;
+    const navLang = typeof window !== "undefined" && typeof navigator !== "undefined" ? (navigator.language ?? "").toLowerCase() : "";
+    const autoLang: AppLanguage = navLang && !navLang.startsWith("zh") ? "en" : "zh-CN";
     try {
       const raw = this.storage?.getItem(SETTINGS_KEY);
-      return raw ? validateSettings(JSON.parse(raw)) : { ...DEFAULT_APP_SETTINGS };
-    } catch { return { ...DEFAULT_APP_SETTINGS }; }
+      const base = raw ? validateSettings(JSON.parse(raw)) : { ...DEFAULT_APP_SETTINGS, language: autoLang };
+      return forced ? { ...base, language: forced } : base;
+    } catch { return { ...DEFAULT_APP_SETTINGS, language: forced ?? autoLang }; }
   }
   private persistSettings(): void { this.storage?.setItem(SETTINGS_KEY, JSON.stringify(this.settings)); }
   private loadCustomRecipes(): EffectRecipe[] {
